@@ -149,6 +149,14 @@ export function validateContent(): void {
       );
     }
 
+    // 2026-12-03 에 내린 구역. 리다이렉트가 받긴 하지만, 글이 없는 페이지를 "여기 있다"고
+    // 말하게 된다. 앱은 앱 주소(/prompt/ 등)로 바로 건다.
+    for (const match of thought.body.matchAll(/\]\((\/(?:services|videos|start)(?:[/#?][^)\s]*)?)\)/g)) {
+      problems.push(
+        `${thoughtFile} — 본문이 내린 구역을 가리킵니다: ${match[1]}. 문장을 고치거나 앱 주소로 거세요.`,
+      );
+    }
+
     // /thoughts/paths 는 묶음 페이지의 자리다. 글이 그 슬러그를 쓰면 가려진다.
     if (thought.slug === "paths") {
       problems.push(`${thoughtFile} — 슬러그 "paths" 는 묶음 페이지(/thoughts/paths/<id>)의 자리입니다.`);

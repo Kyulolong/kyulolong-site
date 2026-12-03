@@ -15,18 +15,18 @@
 
 - [생각들](https://kyulolong.com/thoughts): 글. 조직과 사람 · 일과 성장 · AX · 창업 네 시리즈
 - [자료실](https://kyulolong.com/resources): 무료 목표 설계 가이드와 창업 질문지
-- [만든 서비스](https://kyulolong.com/services): AI와 함께 만든 서비스. 서비스마다 AI에게 준
-  프롬프트 전문과 걸린 시간, 소스코드를 같이 적어뒀습니다
-- [소개](https://kyulolong.com/about) · [시작하기](https://kyulolong.com/start)
+- [소개](https://kyulolong.com/about)
 
-이 저장소도 그 서비스 가운데 하나입니다:
-[규로롱 홈페이지 — 만든 과정과 프롬프트](https://kyulolong.com/services/kyulolong-site).
+글은 시리즈와 검색으로도, 일하다 막히는 장면으로 묶은 질문 묶음(`/thoughts/paths/<id>`)으로도 고를 수 있습니다.
+AI와 함께 만든 서비스 목록과 영상, 직접 만들기 안내는 2026-12-03 에 홈페이지에서 내렸습니다. 서비스 앱은
+같은 주소에서 그대로 돌아갑니다.
 
 ## 구조
 
 - Next.js (App Router) · TypeScript · Tailwind · MDX
-- 콘텐츠는 DB 없이 `content/` 의 MDX 파일입니다. 글 하나, 서비스 하나가 파일 하나입니다
-  (`content/thoughts/` · `content/services/` · `content/videos/`)
+- 콘텐츠는 DB 없이 `content/` 의 파일입니다. 글 하나가 MDX 파일 하나이고(`content/thoughts/`),
+  질문 묶음은 `content/paths.ts` 한 파일입니다. 글끼리의 인용 관계는 본문 링크에서 뽑습니다
+- 글과 묶음의 공유 카드는 빌드가 굽습니다 (`npm run og` → `public/og/`, 커밋하지 않습니다)
 - 서비스들은 별도 저장소·별도 컨테이너로, 같은 도메인의 경로(`kyulolong.com/navigator` 등)에
   붙습니다. 이 저장소는 그 경로들을 쓰지 않습니다
 - 로그인 없이 모든 페이지가 열립니다. Supabase는 로그인·좋아요·댓글과 가이드 신청 기록에 씁니다. 홈은 DB 조회 없이 정적으로 생성합니다

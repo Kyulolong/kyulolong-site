@@ -72,6 +72,20 @@ const nextConfig: NextConfig = {
   experimental: { lightningCssFeatures: { exclude: ["light-dark"] } },
 
   /**
+   * 글꼴은 주소에 버전이 들어 있다 (`/fonts/pretendard-1.3.9/…`, scripts/sync-fonts.mjs).
+   * 내용이 바뀌면 주소가 바뀌므로 1년 immutable 로 둔다. Next 는 public/ 의 파일에
+   * `max-age=0` 을 걸어서, 이게 없으면 글을 열 때마다 조각마다 재검증 왕복이 생긴다.
+   */
+  async headers() {
+    return [
+      {
+        source: "/fonts/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
+
+  /**
    * www 로 들어온 요청을 apex 로 넘긴다.
    *
    * 서비스들은 apex 에만 붙어 있다. Traefik 이 `kyulolong.com/navigator` 만
@@ -124,6 +138,8 @@ const nextConfig: NextConfig = {
         destination: MOBILE_PROMPT_APP_STORE_URL,
         permanent: false,
       },
+      // 묶음의 목록 페이지는 따로 없다. 입구는 /thoughts 와 홈에 있다.
+      { source: "/thoughts/paths", destination: "/thoughts", permanent: false },
       { source: "/services/:path*", destination: "/", permanent: true },
       { source: "/videos/:path*", destination: "/", permanent: true },
       { source: "/start", destination: "/", permanent: true },

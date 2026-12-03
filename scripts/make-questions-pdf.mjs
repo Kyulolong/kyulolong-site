@@ -8,7 +8,7 @@
  *     문서라는 형식에 이유가 있다. 화면에서는 접힘 줄이 열 개지만, 종이에서는
  *     갈래마다 한 장씩 서고 그 아래에 빈 줄이 생긴다 — 그게 이 파일의 전부다.
  *
- * 왜 스크립트로 구워서 커밋하나 (scripts/make-og.tsx 와 같은 이유)
+ * 왜 스크립트로 구워서 커밋하나 (scripts/make-share-cards.tsx 와 같은 이유)
  *   - 결과가 정적 파일 한 장이라 런타임 의존이 0 이다. 받아가는 사람이 눌렀을 때
  *     서버가 PDF 를 그리지 않는다.
  *   - 질문은 1년에 몇 번 바뀌지 않는다. 매 빌드에 크롬을 띄울 이유가 없다.
@@ -28,8 +28,8 @@
  *
  * ── 폰트
  *   사이트가 실제로 서빙하는 것과 같은 파일을 쓴다. Pretendard 다이나믹 서브셋과
- *   DM Mono 는 public/fonts/ 에 있고, 크롬이 그걸 받아갈 수 있도록 이 스크립트가
- *   잠깐 정적 서버를 하나 띄운다. make-og.tsx 처럼 통짜 OTF 를 따로 받지 않아도
+ *   DM Mono 는 scripts/pdf-fonts/fonts/ 에 있고, 크롬이 그걸 받아갈 수 있도록 이 스크립트가
+ *   잠깐 정적 서버를 하나 띄운다. 예전 make-og.tsx 처럼 통짜 OTF 를 따로 받지 않아도
  *   되는 건, 그리는 주체가 satori 가 아니라 크롬이라서다.
  */
 import { spawn } from "node:child_process";
@@ -361,8 +361,14 @@ function serve(html) {
         return;
       }
       // 레포 밖으로 나가는 경로는 받지 않는다
-      const map = { "/pretendard.css": "app/pretendard.css" };
-      const rel = map[url] ?? path.posix.join("public", url);
+      // 글꼴은 화면 것(public/fonts)이 아니라 얼려 둔 세트를 쓴다 — 화면의 글꼴을 바꿔도
+      // 종이의 모양과 장 수가 그대로다 (scripts/pdf-fonts/README.md).
+      const map = { "/pretendard.css": "scripts/pdf-fonts/pretendard.css" };
+      const rel =
+        map[url] ??
+        (url.startsWith("/fonts/")
+          ? path.posix.join("scripts/pdf-fonts", url)
+          : path.posix.join("public", url));
       const file = path.resolve(ROOT, rel);
       if (!file.startsWith(ROOT) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
         res.writeHead(404).end();

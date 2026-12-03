@@ -6,6 +6,12 @@
 전부 실제로 한 번씩 밟은 것들이다. 각 항목의 "왜"가 본문이고, 체크박스는 그 요약이다.
 새 서비스를 붙일 때 위에서부터 훑으면 된다.
 
+> **2026-12-03** — 홈페이지의 「만든 것」 소개 페이지(`/services/<slug>`)를 내렸다. 앱은 그대로 돌고,
+> 옛 소개 주소는 앱으로 308 된다. 그래서 4번의 "소개 페이지" 얘기와 7·8번의 `ogImage` 한 줄은 없어졌고,
+> 홈페이지에 할 일은 `lib/apps.ts` 에 한 줄 더하는 것뿐이다. 앱 안의 "규로롱으로 돌아가기" 링크는
+> `/services/<slug>` 가 아니라 `https://kyulolong.com/` 으로 건다 — 옛 주소로 걸면 리다이렉트를 타고
+> 제자리로 돌아온다.
+
 ---
 
 ## 0. 전제 — 컨테이너는 자기가 어디 얹혔는지 모른다
@@ -137,19 +143,14 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/vosk-model-small-ko.bin`;
 
 ---
 
-## 4. SEO — 소개 페이지와 문구가 겹치면 안 된다
+## 4. SEO — 앱이 자기 문서다
 
-같은 서비스에 문서가 둘이다. `/services/<slug>` 는 **"왜 만들었나"를 읽으러** 오는 곳이고,
-`/<slug>/` 는 **"지금 쓰러"** 오는 곳이다. 같은 제목·설명을 둘이 나눠 들면 검색에서 서로를
-갉아먹는다.
-
-그래서 **앱의 canonical 을 소개 페이지로 넘기지 않는다.** 넘기는 순간 정작 도구가 색인에서
-빠진다. 각자 자기 자신을 가리키고, 문구로 의도를 가른다.
+앱마다 문서는 하나, `/<slug>/` 다. canonical 은 자기 자신을 가리킨다.
 
 앱 `index.html` 에 들어갈 것:
 
 - [ ] `<title>` — 이름 + 실제로 검색되는 말 (예: "텔레프롬프터")
-- [ ] `<meta name="description">` — 소개 페이지의 tagline 과 다른 문장
+- [ ] `<meta name="description">` — 무엇을 하는 도구인지 한 문장
 - [ ] `<link rel="canonical">` — 끝 슬래시
 - [ ] `og:type` `og:site_name` `og:locale` `og:url` `og:title` `og:description` `og:image`
       (+ `width` `height` `alt`)
@@ -159,25 +160,14 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/vosk-model-small-ko.bin`;
 - [ ] `<noscript>` — 클라이언트 렌더링 앱은 JS 가 꺼지면 빈 div 하나만 남는다. 화면에 있는
       것과 **같은 말**만 적을 것 (다른 말을 심으면 그게 클로킹이다)
 
-### 공유 카드는 앱이 만들고, 홈페이지가 가리킨다
+### 공유 카드는 앱이 만든다
 
-1. 앱에 `og.png` (1200×630) 를 만들어 `/<slug>/og.png` 로 서빙한다
-2. **배포해서 실제로 `image/png` 가 돌아오는지 확인한다**
-3. 그 다음에 `content/services/<slug>.mdx` 에 한 줄 추가한다
-
-```yaml
-ogImage: /prompt/og.png
-```
-
-순서가 중요하다. 앱보다 홈페이지를 먼저 배포하면 그 사이 카드가 빈칸이 된다.
-
-`thumbnail` 로 겸할 수 없다 — 썸네일은 목록 격자에 들어가는 SVG 일러스트고, 카톡·슬랙·X 는
-SVG 를 `og:image` 로 받지 않는다. `lib/seo.ts` 의 `shareableImage()` 가 SVG 를 걸러 기본 카드로
-떨어뜨리므로, 비워두면 예전과 똑같이 동작한다.
+앱에 `og.png` (1200×630) 를 만들어 `/<slug>/og.png` 로 서빙하고, **배포해서 실제로 `image/png` 가
+돌아오는지 확인한다.** 홈페이지에는 이 카드를 가리키는 자리가 없다.
 
 `robots.txt` 와 `sitemap.xml` 은 **서비스 레포에서 손댈 수 없다.** 규격상 오리진 루트에만 놓을
-수 있고 그 자리는 홈페이지 차지다. 앱은 사이트맵에 자동으로 실린다 (`app/sitemap.ts` 가
-`status: live` 이고 `url` 이 `/` 로 시작하는 서비스를 전부 넣는다).
+수 있고 그 자리는 홈페이지 차지다. 앱을 사이트맵에 실으려면 홈페이지의 `lib/apps.ts` 에 한 줄을
+더한다 (`app/sitemap.ts` 가 그 표를 그대로 싣는다). 끝 슬래시는 앱의 정본과 같게 적는다.
 
 ---
 
@@ -297,9 +287,7 @@ fetch 라 `require-corp` 와 충돌하지 않는다.
 
 1. **서비스 앱** 먼저 (og.png · 아이콘이 실제로 서빙되기 시작한다)
 2. 확인 (아래 8번)
-3. **홈페이지** — `ogImage` 한 줄 추가한 것을 배포
-
-반대로 하면 그 사이 공유 카드가 빈칸이 된다.
+3. **홈페이지** — `lib/apps.ts` 에 한 줄 더한 것을 배포 (사이트맵에 실린다)
 
 환경변수를 바꿨으면 **재시작이 아니라 재빌드**여야 한다. 빌드 타임에 박히는 값이다.
 
@@ -328,8 +316,8 @@ curl -s -o /dev/null -w "%{http_code} %{content_type}\n" https://kyulolong.com/$
 # 매니페스트 타입과 경로
 curl -s -o /dev/null -w "%{http_code} %{content_type}\n" https://kyulolong.com/$S/manifest.webmanifest
 
-# 소개 페이지가 서비스 카드를 가리키는가
-curl -s https://kyulolong.com/services/$S | grep -o '<meta property="og:image[^>]*>'
+# 옛 소개 주소가 앱으로 넘어오는가 (308)
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://kyulolong.com/services/$S
 
 # 사이트맵에 앱이 실렸는가 (끝 슬래시 확인)
 curl -s https://kyulolong.com/sitemap.xml | grep -o "<loc>[^<]*$S[^<]*</loc>"
@@ -346,6 +334,6 @@ curl -s https://kyulolong.com/sitemap.xml | grep -o "<loc>[^<]*$S[^<]*</loc>"
 - 홈페이지가 지킬 것 · URL 구조 · 인증 · 검색 → `CLAUDE.md` (§2 · §11 · §12)
 - 색·타이포·브랜드 마크 → `docs/DESIGN.md` (§2 형광 예산 · §7 마크)
 - 메타데이터 생성 → `lib/seo.ts` (`pageMetadata` · `shareableImage`)
-- 서비스 frontmatter 스키마 → `lib/content/types.ts`
+- 앱 목록 (사이트맵 · 옛 주소 리다이렉트) → `lib/apps.ts`
 - 다 해본 예시 → [`Kyulolong/auto-prompt`](https://github.com/Kyulolong/auto-prompt)
   (`vite.config.ts` · `index.html` · `nginx.conf` · `Dockerfile` · `src/lib/supabase.ts`)

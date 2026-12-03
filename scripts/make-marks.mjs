@@ -91,7 +91,7 @@ const out = {
    */
   "public/brand/mark.svg": flat("#6332EB"),
   /**
-   * 어두운 바탕 — 공유 카드(scripts/make-og.tsx)가 쓴다. 카드는 테마를 안 타서 늘 다크다.
+   * 어두운 바탕 — 공유 카드(scripts/make-share-cards.tsx)가 쓴다. 카드는 테마를 안 타서 늘 다크다.
    *
    * 값이 --ink(#edebf5) 인 게 핵심이다. 이 마크는 늘 "규로롱" 워드마크 **옆에**
    * 서는데 그 글자가 --ink 라, 마크가 다른 색이면 둘이 한 덩어리로 안 읽히고

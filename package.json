@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run validate:content && next build",
+    "build": "npm run validate:content && npm run og && next build",
+    "og": "tsx scripts/make-share-cards.tsx",
     "start": "next start",
     "lint": "eslint",
     "validate:content": "tsx scripts/validate-content.ts",
     "lint:copy": "node scripts/lint-copy.mjs",
-    "og": "tsx scripts/make-og.tsx",
     "questions": "node scripts/make-questions-pdf.mjs",
     "guide:cover": "node scripts/make-guide-cover.mjs",
     "indexnow": "node scripts/indexnow.mjs"

@@ -14,6 +14,17 @@ export {
   type ThoughtHit,
 } from "./search";
 export { THOUGHT_SERIES, RESERVED_PATHS, type ThoughtSeries, type Thought } from "./types";
+export { extractThoughtLinks, getCitedBy, getCites, getLinkGraph, type LinkGraph } from "./links";
+export {
+  getNextRead,
+  getPath,
+  getPaths,
+  getPathsFor,
+  pathBody,
+  type NextRead,
+  type PathPosition,
+  type ReadingPath,
+} from "./paths";
 
 /** 스펙 5번: 목록에 태그 필터와 정렬을 처음부터 넣어둔다. */
 export type SortOrder = "featured" | "recent" | "oldest";

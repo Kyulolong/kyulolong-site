@@ -61,11 +61,43 @@ function brokenBold(line) {
 let hits = 0;
 let dashes = 0;
 let bolds = 0;
-for (const dir of DIRS) {
-  if (!fs.existsSync(dir)) continue;
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".mdx"));
-  for (const file of files) {
-    const lines = fs.readFileSync(path.join(dir, file), "utf8").split("\n");
+// 질문 묶음의 이름과 요약도 화면에 나가는 글이다 (content/paths.ts). 파일 전체가 아니라
+// 그 두 칸의 값만 본다 — 머리 주석은 규칙을 설명하느라 금지어를 그대로 적는다.
+const PATHS_FILE = "content/paths.ts";
+
+/** [폴더, 파일, 볼 줄만 남긴 본문] */
+function sources() {
+  const out = [];
+  for (const dir of DIRS) {
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".mdx"))) {
+      out.push([dir, file, fs.readFileSync(path.join(dir, file), "utf8").split("\n")]);
+    }
+  }
+  if (fs.existsSync(PATHS_FILE)) {
+    let inValue = false;
+    const lines = fs
+      .readFileSync(PATHS_FILE, "utf8")
+      .split("\n")
+      .map((line) => {
+        // `name: "…",` 한 줄이거나, `summary:` 다음 줄에 문자열이 오는 두 줄 꼴이다
+        if (/^\s*(name|summary):/.test(line)) {
+          inValue = !/",?\s*$/.test(line);
+          return line;
+        }
+        if (inValue) {
+          inValue = !/",?\s*$/.test(line);
+          return line;
+        }
+        return "";
+      });
+    out.push([path.dirname(PATHS_FILE), path.basename(PATHS_FILE), lines]);
+  }
+  return out;
+}
+
+{
+  for (const [dir, file, lines] of sources()) {
     let inFence = false;
     lines.forEach((line, i) => {
       if (line.trimStart().startsWith("```")) {

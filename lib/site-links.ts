@@ -97,8 +97,6 @@ export const FOOTER_CHANNELS = [INSTAGRAM, PERPLZ] as const;
 export const INTERNAL_LINKS = {
   thoughts: "/thoughts",
   resources: "/resources",
-  start: "/start",
-  services: "/services",
   about: "/about",
 } as const;
 
@@ -108,8 +106,8 @@ const ABOUT = { label: "소개", href: INTERNAL_LINKS.about } as const;
 export const PRIMARY_NAV = [THOUGHTS, RESOURCES, ABOUT] as const;
 /** Proof 코칭이 셋째 칸이었다 — 2026-11-06 에 내려놓으면서 소개가 헤더 글자 링크에서 여기로 내려왔다. */
 export const MOBILE_NAV = [THOUGHTS, RESOURCES, ABOUT] as const;
-export const FOOTER_NAV = [
-  THOUGHTS, RESOURCES, ABOUT,
-  { label: "만든 것", href: INTERNAL_LINKS.services },
-  { label: "직접 만들기 안내", href: INTERNAL_LINKS.start },
-] as const;
+/**
+ * 「만든 것」 · 「직접 만들기 안내」가 넷째·다섯째 칸이었다. 2026-12-03 에 그 구역을 내리면서
+ * 뺐다 (docs/SITE-DIRECTION.md). 지금은 헤더와 같은 셋이다.
+ */
+export const FOOTER_NAV = [THOUGHTS, RESOURCES, ABOUT] as const;

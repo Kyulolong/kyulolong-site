@@ -167,7 +167,7 @@ export default function AboutPage() {
         <section className="mt-14 pb-4">
           <h2 className="text-xl font-bold tracking-[-0.02em]">어디서 볼 수 있나</h2>
           <p className="text-ink-soft mt-3">
-            글과 실무 자료, 직접 만든 도구는 이 사이트에 모아두고 있습니다.
+            글과 실무 자료는 이 사이트에 모아두고 있습니다.
           </p>
           {/* 버튼 라벨이 그냥 "퍼플즈"라 위 문단의 회사 얘기와 헷갈린다.
               여기서 가리키는 게 내 프로필이라는 걸 한 줄로 못박는다. */}
@@ -189,17 +189,11 @@ export default function AboutPage() {
             으로 한 줄 보내주세요. 즐거운 만남을 늘 기대해요.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={INTERNAL_LINKS.services}
-              className="bg-acid text-on-acid hover:bg-acid-press inline-flex items-center rounded-full px-6 py-3 text-[0.9375rem] font-bold transition-colors"
-            >
-              만든 것 보기
-            </Link>
-            {/* 글이 이 채널의 축이라 내부 링크 둘이 나란히 선다. 형광은 화면에
-                한 점(위의 만든 것 보기)이므로 이쪽은 테두리 알약이다. */}
+            {/* 이 화면의 형광 한 점. 「만든 것 보기」가 이 자리였는데 2026-12-03 에 그 구역을
+                내리면서 글이 받았다 — 글이 이 채널의 축이다. */}
             <Link
               href={INTERNAL_LINKS.thoughts}
-              className="border-line-strong text-ink hover:bg-surface-2 inline-flex items-center rounded-full border px-6 py-3 text-[0.9375rem] font-medium transition-colors"
+              className="bg-acid text-on-acid hover:bg-acid-press inline-flex items-center rounded-full px-6 py-3 text-[0.9375rem] font-bold transition-colors"
             >
               생각들 보기
             </Link>

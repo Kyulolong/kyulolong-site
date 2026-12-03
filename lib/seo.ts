@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { Service, Thought, Video } from "./content/types";
+import type { Thought } from "./content/types";
 
 /**
  * 검색엔진과 링크 미리보기(카톡·슬랙·X)가 읽는 것들의 단일 출처.
@@ -72,9 +72,8 @@ export const FEED_ALTERNATE = { "application/rss+xml": [FEED] };
 /**
  * 공유 카드에 쓸 수 있는 이미지인지.
  *
- * 서비스 썸네일은 SVG 다 (public/services/*.svg). 카톡·슬랙·X 는 SVG 를 og:image 로
- * 받지 않으므로, 그대로 넘기면 미리보기가 **빈칸**이 된다 — 실패가 눈에 안 띄는 종류라
- * 기본 카드로 떨어뜨리는 편이 낫다. 나중에 png/jpg 썸네일을 넣으면 자동으로 그게 쓰인다.
+ * 카톡·슬랙·X 는 SVG 를 og:image 로 받지 않으므로, 그대로 넘기면 미리보기가
+ * **빈칸**이 된다 — 실패가 눈에 안 띄는 종류라 기본 카드로 떨어뜨리는 편이 낫다.
  */
 const RASTER = /\.(png|jpe?g|webp|gif)$/i;
 
@@ -85,9 +84,8 @@ export function shareableImage(thumbnail?: string): string | undefined {
 /**
  * MDX 본문 첫 문단을 검색 결과용 한 줄로 줄인다.
  *
- * 영상에는 tagline 같은 요약 필드가 없다. 없다고 `시리즈 · 날짜` 를 description 으로
- * 내보내면 모든 영상이 거의 같은 문장을 갖게 되고, 검색엔진은 그걸 중복으로 본다.
- * 본문 첫 줄이 이미 그 편의 요약이라 그걸 쓴다.
+ * summary 가 없는 글의 description · 목록 한 줄이 여기서 나온다. 본문 첫 줄이 이미
+ * 그 편의 요약이라 그걸 쓴다.
  */
 export function summarize(body: string, limit = 150): string | undefined {
   const text = body
@@ -111,8 +109,8 @@ interface PageMeta {
   title?: string;
   description: string;
   /**
-   * canonical 경로. **쿼리스트링은 넣지 않는다** — /services?tag=지도 는
-   * 목록을 걸러 보여줄 뿐 다른 문서가 아니라서, 전부 /services 하나로 모은다.
+   * canonical 경로. **쿼리스트링은 넣지 않는다** — /thoughts?series=AX 는
+   * 목록을 걸러 보여줄 뿐 다른 문서가 아니라서, 전부 /thoughts 하나로 모은다.
    */
   path: string;
   /** 대표 이미지 경로. 비우면 기본 카드. shareableImage() 로 걸러서 넘길 것. */
@@ -267,60 +265,10 @@ export function breadcrumbJsonLd(
   };
 }
 
-export function serviceJsonLd(service: Service): Record<string, unknown> {
-  /**
-   * 같은 오리진의 경로에 우리가 직접 올린 것인지 (/navigator 같은).
-   * 앱스토어 링크나 퍼플즈처럼 남의 도메인에 사는 것은 여기서 갈린다 —
-   * 우리가 값과 접근 조건을 장담할 수 있는 건 우리가 올린 것뿐이다.
-   */
-  const selfHosted = service.url?.startsWith("/") === true;
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: service.title,
-    description: service.tagline,
-    // url 은 '가서 쓰는 곳', mainEntityOfPage 는 '이걸 설명하는 문서'다.
-    url: absoluteUrl(service.url ?? `/services/${service.slug}`),
-    mainEntityOfPage: absoluteUrl(`/services/${service.slug}`),
-    applicationCategory: "UtilitiesApplication",
-    ...(selfHosted ? { operatingSystem: "Web" } : {}),
-    /**
-     * 공유 카드와 같은 그림을 쓴다. SVG 썸네일은 shareableImage 가 걸러내므로
-     * (검색엔진도 SVG 를 대표 이미지로 잘 안 받는다) 래스터가 있을 때만 적는다.
-     */
-    ...(() => {
-      const image = shareableImage(service.ogImage ?? service.thumbnail);
-      return image ? { image: absoluteUrl(image) } : {};
-    })(),
-    datePublished: service.publishedAt,
-    inLanguage: "ko-KR",
-    /**
-     * 팀으로 만든 것에는 author 를 적지 않는다. 뱃지로만 구분하고 번호도 세지
-     * 않는 이유(CLAUDE.md 4번)가 구조화 데이터에서 뒤집히면 안 된다 —
-     * 여기서 한 사람을 저자로 박으면 검색엔진에는 그게 사실로 남는다.
-     */
-    ...(service.team ? {} : { author: PERSON_REF }),
-    ...(service.stack.length ? { keywords: service.stack.join(", ") } : {}),
-    /**
-     * 우리가 올린 것은 전부 무료이고 로그인도 요구하지 않는다 (CLAUDE.md 3번).
-     * 남의 도메인에 사는 것의 값은 우리가 아는 사실이 아니라 적지 않는다.
-     */
-    ...(selfHosted
-      ? {
-          isAccessibleForFree: true,
-          offers: { "@type": "Offer", price: 0, priceCurrency: "KRW" },
-        }
-      : {}),
-    ...(service.github ? { codeRepository: service.github } : {}),
-  };
-}
-
 /**
  * 글 — BlogPosting.
  *
- * 서비스(SoftwareApplication)·영상(VideoObject)과 달리 값·접근조건을 적을 게
- * 없어서 훨씬 짧다. 여기서도 별점은 넣지 않는다 (이 파일 위 주석).
+ * 값·접근조건을 적을 게 없어서 짧다. 별점은 넣지 않는다 (이 파일 위 주석).
  *
  * dateModified 를 적지 않는다. frontmatter 에 그 필드가 없어서 적으려면
  * publishedAt 을 그대로 베껴야 하는데, 그건 "고친 적 없다"는 사실 주장이
@@ -345,28 +293,6 @@ export function thoughtJsonLd(thought: Thought): Record<string, unknown> {
     ...(thought.tags.length
       ? { keywords: [thought.series, ...thought.tags].join(", ") }
       : { keywords: thought.series }),
-    author: PERSON_REF,
-    publisher: PERSON_REF,
-  };
-}
-
-export function videoJsonLd(video: Video): Record<string, unknown> {
-  return {
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    name: video.title,
-    description: summarize(video.body) ?? `${video.series} · ${video.title}`,
-    uploadDate: video.publishedAt,
-    inLanguage: "ko-KR",
-    ...(video.thumbnail ? { thumbnailUrl: absoluteUrl(video.thumbnail) } : {}),
-    ...(video.embedUrl ? { embedUrl: video.embedUrl } : {}),
-    /**
-     * url 은 이 영상을 설명하는 문서, 즉 우리 페이지다. 인스타 주소를 url 로 적으면
-     * 검색엔진에게 "이 영상의 본진은 인스타"라고 말하는 셈이라 아카이브 쪽이 밀린다.
-     * 원본은 sameAs 로 "같은 것"이라고만 걸어둔다.
-     */
-    url: absoluteUrl(`/videos/${video.slug}`),
-    ...(video.externalUrl ? { sameAs: video.externalUrl } : {}),
     author: PERSON_REF,
     publisher: PERSON_REF,
   };

@@ -9,7 +9,6 @@
     "lint": "eslint",
     "validate:content": "tsx scripts/validate-content.ts",
     "lint:copy": "node scripts/lint-copy.mjs",
-    "thumbs": "tsx scripts/fetch-thumbnails.ts",
     "og": "tsx scripts/make-og.tsx",
     "questions": "node scripts/make-questions-pdf.mjs",
     "guide:cover": "node scripts/make-guide-cover.mjs",

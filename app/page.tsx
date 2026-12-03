@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Hero } from "@/components/hero";
 import { GuidePaper } from "@/components/guide-paper";
 import { JsonLd } from "@/components/json-ld";
@@ -102,27 +101,6 @@ export default function Home() {
             </blockquote>
           </div>
           <GuidePaper />
-        </div>
-      </section>
-
-      {/* 실험 기록. 다른 절과 같은 리듬(눈썹 + h2)으로 서되 가장 조용하다 —
-          페이지의 마지막 말은 가이드이고, 이건 그 뒤의 각주다. */}
-      <section className="mx-auto mt-20 w-full max-w-[1120px] px-6 sm:mt-24 sm:px-8">
-        <div className="border-line max-w-[46rem] border-t pt-10 sm:pt-12">
-          <p className="text-ink-faint text-sm">실험 기록</p>
-          <h2 className="mt-3 text-2xl leading-tight font-bold tracking-[-0.02em]">
-            생각을 직접 만들어보기도 합니다
-          </h2>
-          <p className="text-ink-soft mt-4 text-pretty">
-            쓰다가 불편했던 것을 AI와 함께 도구로 만들었습니다. 만든 것과 소스코드, 프롬프트,
-            시행착오도 열어뒀습니다.
-          </p>
-          <Link
-            href={INTERNAL_LINKS.services}
-            className="text-ink-soft hover:text-ink mt-4 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-          >
-            만든 것 보기
-          </Link>
         </div>
       </section>
     </>

@@ -12,14 +12,14 @@ export default function NotFound() {
         이 주소에서는 아무것도 못 찾았어요
       </h1>
       <p className="text-ink-soft mt-4 max-w-[36ch] text-pretty">
-        주소가 바뀌었거나, 아직 안 만든 페이지일 수 있어요. 만든 것들은 아래에 다 있습니다.
+        주소가 바뀌었거나, 이제는 없는 페이지일 수 있어요. 글은 아래에 다 있습니다.
       </p>
       <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
         <Link
-          href="/services"
+          href="/thoughts"
           className="bg-acid text-on-acid hover:bg-acid-press inline-flex items-center rounded-full px-6 py-3 text-[0.9375rem] font-bold transition-colors"
         >
-          만든 서비스 보기
+          생각들 보기
         </Link>
         <Link
           href="/"

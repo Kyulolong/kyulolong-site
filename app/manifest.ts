@@ -19,7 +19,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "규로롱",
     short_name: "규로롱",
     description:
-      "사람과 AI, 일하는 방식을 탐구합니다. 생각한 것과 만든 서비스, 소스코드를 모아둡니다.",
+      "사람과 AI, 일하는 방식을 탐구합니다. 일하며 겪는 문제를 글로 풀고, 팀에서 써볼 자료를 나눕니다.",
     start_url: "/",
     display: "standalone",
     theme_color: "#121019",

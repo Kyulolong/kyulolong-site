@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MOBILE_PROMPT_APP_STORE_URL, SERVICE_APPS, THOUGHT_SLUG_REDIRECTS } from "./lib/apps";
 import { SITE_HOST } from "./lib/seo";
 
 /**
@@ -92,12 +93,40 @@ const nextConfig: NextConfig = {
         destination: `https://${SITE_HOST}/:path*`,
         permanent: true,
       },
-      // 글의 새 제목에 맞춘 주소. 기존 공유 링크도 같은 글로 연결한다.
-      {
-        source: "/thoughts/ai-does-not-automatically-reduce-work",
-        destination: "/thoughts/next-step-after-working-faster",
+      // 글의 새 제목에 맞춘 주소. 기존 공유 링크도 같은 글로 연결한다 (lib/apps.ts).
+      ...Object.entries(THOUGHT_SLUG_REDIRECTS).map(([from, to]) => ({
+        source: `/thoughts/${from}`,
+        destination: `/thoughts/${to}`,
         permanent: true,
+      })),
+
+      /**
+       * 2026-12-03 에 내린 구역의 옛 주소 — 「만든 것」(/services) · 영상(/videos) ·
+       * 직접 만들기 안내(/start). 검색엔진에 등록돼 있고 인스타 게시물에도 나갔다.
+       *
+       * 소개 페이지(/services/<앱>)는 그 앱 자체로 보낸다 — 그 주소를 누른 사람이 찾던 건
+       * 그 앱이다. 나머지는 대문으로 보낸다.
+       *
+       * ⚠️ 순서가 뜻이다. 위에서부터 먼저 걸리는 규칙이 이기므로 앱별 규칙이
+       *    `/services/:path*` 보다 앞에 있어야 한다.
+       * ⚠️ 같은 오리진은 308(permanent)이다 — 페이지가 영영 없다. 앱스토어만 307 이다:
+       *    남의 주소라 바뀔 수 있고, 브라우저는 308 을 한없이 기억한다.
+       * ⚠️ 앱들의 "규로롱으로 돌아가기" 링크가 /services/<앱> 을 가리키면 이 규칙을 타고
+       *    제자리로 돌아온다. 그 링크들은 대문 주소로 고쳤다 (2026-12-03).
+       */
+      ...SERVICE_APPS.map((app) => ({
+        source: `/services/${app.slug}`,
+        destination: app.url,
+        permanent: true,
+      })),
+      {
+        source: "/services/mobile-prompt",
+        destination: MOBILE_PROMPT_APP_STORE_URL,
+        permanent: false,
       },
+      { source: "/services/:path*", destination: "/", permanent: true },
+      { source: "/videos/:path*", destination: "/", permanent: true },
+      { source: "/start", destination: "/", permanent: true },
     ];
   },
 

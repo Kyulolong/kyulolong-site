@@ -2,18 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
-import {
-  serviceFrontmatterSchema,
-  thoughtFrontmatterSchema,
-  videoFrontmatterSchema,
-  type Service,
-  type Thought,
-  type Video,
-} from "./types";
+import { thoughtFrontmatterSchema, type Thought } from "./types";
 
 export const CONTENT_DIR = path.join(process.cwd(), "content");
-const SERVICES_DIR = path.join(CONTENT_DIR, "services");
-const VIDEOS_DIR = path.join(CONTENT_DIR, "videos");
 const THOUGHTS_DIR = path.join(CONTENT_DIR, "thoughts");
 
 /** 스키마 위반을 파일 단위로 모아서 한 번에 보고하기 위한 에러 */
@@ -64,13 +55,11 @@ function formatIssues(file: string, error: z.ZodError): string[] {
 const DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})-/;
 
 /**
- * 접두어 정책. 글만 `required` 다.
+ * 접두어 정책. 지금 컬렉션은 글 하나이고 `required` 다.
  *
- * 서비스와 영상을 `none` 으로 둔 이유는 그 둘의 파일 목록이 이미 읽을 만해서다
- * (여덟 개 · 여섯 개고 슬러그가 곧 아는 이름이다). 무엇보다 **반쯤 적용되면
- * 조용히 슬러그가 바뀐다** — 접두어가 붙은 서비스 파일 하나가 `none` 인 채로
- * 들어오면 그 서비스의 주소가 소리 없이 달라지므로, 붙이는 것도 안 붙이는 것도
- * 컬렉션 단위로 못 박고 어긴 파일에서 빌드를 세운다.
+ * `none` 은 서비스·영상이 쓰던 값이다 (2026-12-03 에 그 둘을 내렸다). 남겨둔 이유는
+ * 규칙 자체가 여전히 맞아서다 — 접두어는 **반쯤 적용되면 조용히 슬러그가 바뀐다.**
+ * 붙이는 것도 안 붙이는 것도 컬렉션 단위로 못 박고 어긴 파일에서 빌드를 세운다.
  */
 type DatePrefixPolicy = "required" | "none";
 
@@ -163,59 +152,13 @@ function byFeaturedThenRecent<T extends { featured?: boolean; publishedAt: strin
 }
 
 // 빌드 한 번에 파일을 여러 번 읽지 않도록 캐시한다.
-let servicesCache: Service[] | null = null;
-let videosCache: Video[] | null = null;
 let thoughtsCache: Thought[] | null = null;
 
 /**
- * 작업 번호를 매긴다 — 인스타 썸네일의 `#5` 와 같은 번호.
- *
- * publishedAt 오름차순, 즉 **만든 순서**다. 목록의 기본 정렬(추천순)과는 별개라
- * 어떻게 정렬해도 번호는 그대로 따라다닌다.
- *
- * 팀으로 만든 것은 세지 않는다. 이 번호가 세는 건 혼자 만든 줄이고,
- * 그게 이 채널의 논지라서다 (스펙 4번).
- *
- * ⚠️ 과거 날짜로 서비스를 하나 끼워 넣으면 그 뒤 번호가 전부 밀린다.
- * 이미 인스타에 `#5` 로 올린 편과 어긋나므로, 새로 올리는 건 늘 최신 날짜여야 한다.
- */
-function assignSeq(services: Omit<Service, "seq">[]): Service[] {
-  const order = new Map<string, number>();
-  let n = 0;
-
-  for (const s of [...services].sort(
-    (a, b) => a.publishedAt.localeCompare(b.publishedAt) || a.slug.localeCompare(b.slug),
-  )) {
-    if (s.team) continue;
-    order.set(s.slug, (n += 1));
-  }
-
-  return services.map((s) => ({ ...s, seq: order.get(s.slug) }));
-}
-
-export function getServices(): Service[] {
-  if (!servicesCache) {
-    const parsed = readCollection(SERVICES_DIR, serviceFrontmatterSchema, "services", "none").map(
-      ({ slug, data, body }) => ({ slug, ...data, body }),
-    );
-    servicesCache = assignSeq(parsed).sort(byFeaturedThenRecent);
-  }
-  return servicesCache;
-}
-
-export function getVideos(): Video[] {
-  if (!videosCache) {
-    videosCache = readCollection(VIDEOS_DIR, videoFrontmatterSchema, "videos", "none")
-      .map(({ slug, data, body }) => ({ slug, ...data, body }))
-      .sort(byFeaturedThenRecent);
-  }
-  return videosCache;
-}
-
-/**
- * 글 목록. assignSeq 를 태우지 않는다 — 작업 번호는 "혼자 만든 줄"을 세는 것이고
- * (스펙 4번) 글은 그 줄이 아니다. 글에 번호를 붙이면 회차처럼 읽혀서, 순서대로
+ * 글 목록. 번호를 매기지 않는다 — 글에 번호를 붙이면 회차처럼 읽혀서, 순서대로
  * 읽어야 하는 연재물이라는 인상을 준다. 글은 아무 데서나 들어와도 되는 것이다.
+ * 순서가 진짜인 자리는 질문 묶음 하나뿐이고, 그 번호는 묶음 페이지가 붙인다
+ * (lib/content/paths.ts).
  */
 export function getThoughts(): Thought[] {
   if (!thoughtsCache) {
@@ -226,21 +169,11 @@ export function getThoughts(): Thought[] {
   return thoughtsCache;
 }
 
-export function getService(slug: string): Service | undefined {
-  return getServices().find((s) => s.slug === slug);
-}
-
-export function getVideo(slug: string): Video | undefined {
-  return getVideos().find((v) => v.slug === slug);
-}
-
 export function getThought(slug: string): Thought | undefined {
   return getThoughts().find((t) => t.slug === slug);
 }
 
 /** 테스트/검증 스크립트가 캐시를 비우고 다시 읽을 때 쓴다. */
 export function clearContentCache(): void {
-  servicesCache = null;
-  videosCache = null;
   thoughtsCache = null;
 }

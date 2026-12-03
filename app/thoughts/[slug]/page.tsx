@@ -7,7 +7,7 @@ import { Prose } from "@/components/prose";
 import { ThoughtComments } from "@/components/thought-comments";
 import { ThoughtViews } from "@/components/thought-views";
 import { ThoughtNextStep } from "@/components/thought-next-step";
-import { formatDate } from "@/components/video-card";
+import { formatDate } from "@/lib/format";
 import { getThought, getThoughts, readingMinutes } from "@/lib/content";
 import {
   breadcrumbJsonLd,

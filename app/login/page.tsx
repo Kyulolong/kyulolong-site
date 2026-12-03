@@ -123,8 +123,8 @@ export default function LoginPage() {
           계정 기능을 아직 연결하는 중이에요. 로그인 없이도 모든 서비스는 그대로
           쓰실 수 있습니다.
         </p>
-        <Link href="/services" className="text-ink mt-6 inline-block text-sm underline underline-offset-4">
-          만든 서비스 보러 가기
+        <Link href="/" className="text-ink mt-6 inline-block text-sm underline underline-offset-4">
+          첫 화면으로
         </Link>
       </div>
     );

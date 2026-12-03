@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDate } from "@/components/video-card";
+import { formatDate } from "@/lib/format";
 import { readingMinutes, rowSummary, splitMatches, type Thought } from "@/lib/content";
 
 /**
@@ -49,7 +49,6 @@ function Marked({ text, terms }: { text: string; terms?: string[] }) {
  * 정렬하면 이 글은 첫 자리를 잃는데, 그때 "고정"은 거짓말이 된다. 추천은 글에
  * 붙는 성질이라 어느 정렬에서도 참이다.
  *
- * 모양은 서비스 카드의 「팀」 뱃지와 같은 것을 쓴다 (components/service-card.tsx) —
  * 알약이 아니라 `rounded-badge`, 보라 면 위에 밝은 글자. 상태지 액션이 아니다
  * (DESIGN.md §6). 글 줄에 뱃지가 이것 하나뿐이라 알갱이로 보이지 않는다. 여기에
  * 태그나 시리즈까지 뱃지로 올리기 시작하면 그때는 목록이 뒤덮인다.

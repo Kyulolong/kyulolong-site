@@ -3,8 +3,8 @@ import { Brand } from "@/components/brand";
 import { BUSINESS_EMAIL, FOOTER_CHANNELS, FOOTER_NAV } from "@/lib/site-links";
 
 /**
- * 푸터는 전체 지도다 — 헤더·하단 바에서 빠진 만든 것·직접 만들기 안내가 여기서는 다 나온다.
- * 영상은 여기에도 없다 (2026-09-22 — `/videos` 는 주소만 보존, CLAUDE.md 1번).
+ * 푸터의 메뉴는 헤더·하단 바와 같은 셋이다. 「만든 것」·「직접 만들기 안내」가 여기에만
+ * 남아 있었는데 2026-12-03 에 그 구역을 내리면서 뺐다 (lib/site-links.ts).
  */
 const NAV = FOOTER_NAV;
 

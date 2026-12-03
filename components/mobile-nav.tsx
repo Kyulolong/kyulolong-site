@@ -44,8 +44,8 @@ export function MobileNav() {
       <ul className="mx-auto flex h-14 max-w-[30rem] items-stretch">
         {MOBILE_NAV.map((item) => {
           /* 상세 페이지에서도 그 목록이 켜져 있어야 한다 —
-             /thoughts/ax 는 "생각들", /services/navigator 는 "만든 것".
-             `/` 와 /start·/login 에서는 아무것도 안 켜진다. 홈은 브랜드 마크가 맡는다. */
+             /thoughts/ax 는 "생각들".
+             `/` 와 /login 에서는 아무것도 안 켜진다. 홈은 브랜드 마크가 맡는다. */
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (

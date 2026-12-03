@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/hero";
 import { GuidePaper } from "@/components/guide-paper";
 import { JsonLd } from "@/components/json-ld";
+import { PathEntrances } from "@/components/path-entrances";
 import { SectionHeading } from "@/components/section-heading";
 import { ThoughtRow } from "@/components/thought-row";
 import { filterThoughts, validateContent } from "@/lib/content";
@@ -43,6 +44,24 @@ export default function Home() {
       <JsonLd data={siteJsonLd(SOCIAL_LINKS.map((link) => link.href))} />
       <Hero />
 
+      {/* 질문 묶음. 히어로가 말한 질문(그랜드 퀘스트)을 일하다 막히는 장면 열 개로 풀어 둔 자리다.
+          홈에서 글로 들어가는 첫 입구가 최신순 목록이 아니라 장면이다 (2026-12-03 리뉴얼).
+          보라 면을 세우지 않는다 — 줄과 글자로만 선다 (그랜드 퀘스트 §9). */}
+      <section
+        id="paths"
+        aria-labelledby="paths-heading"
+        className="mx-auto w-full max-w-[1120px] scroll-mt-24 px-6 pt-16 sm:px-8 sm:pt-24"
+      >
+        <div className="max-w-[46rem]">
+          <SectionHeading
+            id="paths-heading"
+            title="요즘 일하며 걸리는 장면에서 시작해 보세요"
+            description="같은 장면을 다룬 글을 서너 편씩, 읽는 순서대로 묶었습니다."
+          />
+          <PathEntrances />
+        </div>
+      </section>
+
       <section id="recommended" className="mx-auto w-full max-w-[1120px] scroll-mt-24 px-6 pt-20 sm:px-8 sm:pt-24">
         <div className="max-w-[46rem]">
           <SectionHeading
@@ -77,10 +96,10 @@ export default function Home() {
         <div className="border-line grid gap-10 border-y py-12 sm:py-14 md:grid-cols-[1fr_0.85fr] md:items-center md:gap-16">
           <div>
             {/* 표지에 박힌 시리즈 이름과 권 번호 그대로 — 진짜 순서라 번호를 붙인다 (DESIGN.md §5) */}
-            <p className="text-ink-faint font-mono text-xs tracking-[0.08em]">
+            <p className="text-ink-faint text-[13px] font-medium">
               {GOAL_GUIDE.series} · {GOAL_GUIDE.volume}
             </p>
-            <h2 className="mt-4 text-3xl leading-tight font-bold tracking-[-0.03em] sm:text-4xl">
+            <h2 className="display mt-4 text-[1.75rem] leading-[1.32] sm:text-[2.25rem]">
               목표가 실행으로
               <br />
               이어지게 만드는 법

@@ -14,13 +14,13 @@
  */
 export function Hero() {
   return (
-    <section className="mx-auto w-full max-w-[1120px] px-6 pt-14 sm:px-8 sm:pt-24">
-      <p className="text-ink-faint font-mono text-[13px] tracking-[0.04em]">사람 · 조직 · 창업</p>
-      <h1 className="mt-4 text-[clamp(2rem,6.4vw,4.5rem)] leading-[1.14] font-extrabold tracking-[-0.035em]">
+    <section className="mx-auto w-full max-w-[1120px] px-6 pt-12 sm:px-8 sm:pt-20">
+      <p className="text-ink-faint text-[13px] font-medium">사람 · 조직 · 창업</p>
+      <h1 className="display mt-5 text-[clamp(1.5rem,7.4vw,3.75rem)] leading-[1.28]">
         회사는<br />‘사람’과 ‘일하는{"\u00A0"}방식’으로<br />만들어집니다
         <span aria-hidden="true" className="bg-acid ml-[0.12em] inline-block h-[0.74em] w-[0.16em] translate-y-[0.04em] align-baseline motion-safe:animate-[caret-blink_1.6s_steps(1,end)_infinite]" />
       </h1>
-      <div className="mt-7 max-w-[40rem] text-lg sm:text-xl">
+      <div className="mt-7 max-w-[38rem] text-[1.0625rem] sm:text-lg">
         <p className="text-ink-soft">사람과 AI, 일하는 방식을 탐구합니다.</p>
         <p className="text-ink-soft mt-3 text-pretty">
           일하며 겪는 문제를 글로 풀고, 팀에서 바로 써볼 자료를 나눕니다. 회사 속에서 사람은

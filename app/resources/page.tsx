@@ -10,14 +10,14 @@ export default function ResourcesPage() {
   return (
     <>
       <div className="mx-auto w-full max-w-[1120px] px-6 sm:px-8">
-        <PageHeader eyebrow="resources" title="읽은 것을 내 일에 써보세요" description="목표를 정하고, 함께 일할 방식을 생각할 때 꺼내 쓸 질문과 가이드입니다. 모두 무료로 나눕니다." />
+        <PageHeader eyebrow="자료실" title="읽은 것을 내 일에 써보세요" description="목표를 정하고, 함께 일할 방식을 생각할 때 꺼내 쓸 질문과 가이드입니다. 모두 무료로 나눕니다." />
       </div>
       <GuideDownload />
       <div className="mx-auto mt-12 w-full max-w-[1120px] px-6 sm:px-8">
         <section className="border-line grid gap-6 border-t pt-10 sm:pt-12 md:grid-cols-[1.2fr_0.8fr] md:gap-14">
           <div>
-            <p className="text-ink-faint font-mono text-xs">질문지 · PDF {FOUNDER_QUESTIONS.pages}장</p>
-            <h2 className="mt-3 text-2xl font-bold tracking-[-0.02em]">회사를 만들기 전 생각할 질문 열 개</h2>
+            <p className="text-ink-faint tabular-nums text-xs">질문지 · PDF {FOUNDER_QUESTIONS.pages}장</p>
+            <h2 className="display mt-3 text-[1.5rem] leading-[1.35]">회사를 만들기 전 생각할 질문 열 개</h2>
             <p className="text-ink-soft mt-4 max-w-[38rem]">어떤 회사를 만들고 싶은지, 누구와 어떻게 일하고 싶은지. 자기 일을 시작하기 전에 생각을 적어볼 수 있는 질문지입니다.</p>
           </div>
           <div className="self-center">

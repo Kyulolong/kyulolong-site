@@ -8,9 +8,11 @@ interface SectionHeadingProps {
   href?: string;
   /** 목록 개수 같은 부가 정보 (고정폭으로 그린다) */
   meta?: string;
+  /** 절의 aria-labelledby 가 가리킬 id */
+  id?: string;
 }
 
-export function SectionHeading({ title, description, href, meta }: SectionHeadingProps) {
+export function SectionHeading({ title, description, href, meta, id }: SectionHeadingProps) {
   return (
     <div className="mb-8">
       {/*
@@ -25,10 +27,10 @@ export function SectionHeading({ title, description, href, meta }: SectionHeadin
         폭이 좁아져도 링크가 갈 곳이 없으므로 어느 화면에서도 제자리다.
       */}
       <div className="flex items-baseline justify-between gap-x-6">
-        <h2 className="flex items-baseline gap-2.5 text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+        <h2 id={id} className="display flex items-baseline gap-2.5 text-[1.375rem] leading-[1.4] text-balance sm:text-[1.75rem]">
           {title}
           {meta ? (
-            <span className="text-ink-faint font-mono text-sm font-normal tracking-[0.04em] tabular-nums">
+            <span className="text-ink-faint font-sans text-sm font-normal tracking-normal tabular-nums">
               {meta}
             </span>
           ) : null}
@@ -48,7 +50,7 @@ export function SectionHeading({ title, description, href, meta }: SectionHeadin
       </div>
 
       {description ? (
-        <p className="text-ink-soft mt-2 max-w-[52ch] text-[0.9375rem]">{description}</p>
+        <p className="text-ink-soft mt-2.5 max-w-[34rem] text-[0.9375rem] leading-[1.7]">{description}</p>
       ) : null}
     </div>
   );

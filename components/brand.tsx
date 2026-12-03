@@ -22,7 +22,7 @@ export function Brand({ href = "/" }: { href?: string }) {
   return (
     <Link
       href={href}
-      className="hover:text-ink-soft inline-flex min-h-11 items-center gap-2.5 text-[1.0625rem] font-bold tracking-[-0.02em] transition-colors"
+      className="display hover:text-ink-soft inline-flex min-h-11 items-center gap-2.5 text-[1.125rem] transition-colors"
     >
       <BrandMark className="shrink-0" />
       규로롱

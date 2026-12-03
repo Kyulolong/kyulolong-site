@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FilterBar, FilterRail, type FilterOption } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
+import { PathEntrances } from "@/components/path-entrances";
 import { ThoughtRow } from "@/components/thought-row";
 import { ThoughtSearch } from "@/components/thought-search";
 import {
@@ -57,10 +58,26 @@ export default async function ThoughtsPage({ searchParams }: PageProps<"/thought
           1120px 를 다 쓰면 제목 하나가 화면을 가로지른다. */}
       <div className="mx-auto max-w-[46rem]">
         <PageHeader
-          eyebrow="thoughts"
           title="생각들"
           description="사람과 조직을 이해하고, 회사에서 다음 일을 준비합니다."
         />
+
+        {/* 질문 묶음의 입구. 시리즈도 검색어도 안 고른 첫 화면에만 선다 — 이미 무언가를 찾고
+            있는 사람 앞을 막지 않는다 (components/path-entrances.tsx). */}
+        {!series && terms.length === 0 ? (
+          <section aria-labelledby="paths-heading" className="mb-10">
+            <h2 id="paths-heading" className="text-ink-faint mb-1 text-[13px] font-semibold">
+              질문으로 읽기
+            </h2>
+            <PathEntrances columns limit={4} />
+            <Link
+              href="/#paths"
+              className="text-ink-soft hover:text-ink decoration-line-strong hover:decoration-ink mt-2 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-[6px] transition-colors"
+            >
+              질문 묶음 모두 보기
+            </Link>
+          </section>
+        ) : null}
 
         <FilterRail>
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
@@ -74,7 +91,7 @@ export default async function ThoughtsPage({ searchParams }: PageProps<"/thought
           {terms.length > 0 && hits.length > 0 ? (
             <p className="text-ink-soft text-sm">
               <span className="text-ink font-semibold">‘{query}’</span> 검색 결과{" "}
-              <span className="font-mono tabular-nums">{hits.length}</span>편
+              <span className="tabular-nums">{hits.length}</span>편
             </p>
           ) : null}
         </div>

@@ -71,51 +71,61 @@ export function ThoughtRow({
   terms,
   excerpt,
   badge = true,
+  ordinal,
 }: {
   thought: Thought;
   terms?: string[];
   excerpt?: string;
-  /** 「추천」 뱃지. 홈처럼 절 제목이 이미 추천이라고 말하는 자리에서만 끈다 */
   badge?: boolean;
+  /** 묶음 안의 차례. 묶음 페이지만 준다 — 순서가 진짜일 때만 숫자를 세운다 (DESIGN §2). */
+  ordinal?: number;
 }) {
   const summary = excerpt ?? rowSummary(thought);
 
   return (
     <Link
       href={`/thoughts/${thought.slug}`}
-      className="border-line hover:border-line-strong group block border-b py-6 transition-colors sm:py-7"
+      className="border-line group flex gap-4 border-b py-6 sm:gap-5 sm:py-7"
     >
-      {/* 메타가 제목 위에 온다. 훑는 사람이 시리즈로 먼저 걸러 읽기 때문에,
-          제목 아래로 내리면 그 판단이 한 박자 늦는다. */}
-      <p className="text-ink-faint flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tracking-[0.04em] tabular-nums">
-        {badge && thought.featured ? (
-          <span className="bg-iris text-on-iris rounded-badge shrink-0 px-1.5 py-0.5 font-sans text-[11px] font-medium tracking-normal">
-            추천
+      {ordinal !== undefined ? (
+        // 제목과 같은 크기 · 같은 행간으로 세우고, 위의 날짜 줄만큼(1.75rem) 내려서 제목 첫 줄과
+        // 밑선을 맞춘다. 숫자는 읽어 주지 않는다 — 목록이 <ol> 이라 스크린리더가 이미 센다.
+        <span
+          aria-hidden="true"
+          className="display text-ink-faint mt-7 w-5 shrink-0 text-[1.25rem] leading-[1.4] tabular-nums sm:w-6 sm:text-[1.375rem]"
+        >
+          {ordinal}
+        </span>
+      ) : null}
+      <span className="block min-w-0 flex-1">
+        {/* 날짜 줄. 숫자는 고딕의 tabular-nums 로 선다 (고정폭 글꼴은 2026-12-03 에 뺐다). */}
+        <span className="text-ink-faint flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-5 tabular-nums">
+          {badge && thought.featured ? (
+            <span className="text-iris-soft font-semibold">추천</span>
+          ) : null}
+          <span className="text-ink-soft font-medium">{thought.series}</span>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
+          <time dateTime={thought.publishedAt}>{formatDate(thought.publishedAt)}</time>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
+          <span>{readingMinutes(thought.body)}분</span>
+        </span>
+        <span
+          role="heading"
+          aria-level={3}
+          className="display decoration-line-strong mt-2 block text-[1.25rem] leading-[1.4] text-pretty underline-offset-[6px] group-hover:underline sm:text-[1.375rem]"
+        >
+          <Marked text={thought.title} terms={terms} />
+        </span>
+        {summary ? (
+          <span className="text-ink-soft mt-2 block max-w-[36rem] text-[0.9375rem] leading-[1.7] text-pretty">
+            <Marked text={summary} terms={terms} />
           </span>
         ) : null}
-        <span className="text-ink-soft font-sans font-semibold tracking-normal">
-          {thought.series}
-        </span>
-        <span aria-hidden="true" className="opacity-40">
-          ·
-        </span>
-        <time dateTime={thought.publishedAt}>{formatDate(thought.publishedAt)}</time>
-        <span aria-hidden="true" className="opacity-40">
-          ·
-        </span>
-        {/* 읽기 전에 "지금 읽을까"를 정하게 해주는 유일한 숫자다 */}
-        <span>{readingMinutes(thought.body)}분</span>
-      </p>
-
-      <h3 className="group-hover:text-ink-soft mt-2 text-[clamp(1.25rem,4vw,1.5rem)] leading-[1.35] font-bold tracking-[-0.02em] text-pretty transition-colors">
-        <Marked text={thought.title} terms={terms} />
-      </h3>
-
-      {summary ? (
-        <p className="text-ink-soft mt-2 max-w-[58ch] text-[0.9375rem] text-pretty">
-          <Marked text={summary} terms={terms} />
-        </p>
-      ) : null}
+      </span>
     </Link>
   );
 }

@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
  */
 export function FilterRail({ children }: { children: ReactNode }) {
   return (
-    <div className="border-line bg-canvas/95 mb-10 border-y py-5 md:sticky md:top-[calc(4rem-1px)] md:z-40 md:backdrop-blur-md">
+    <div className="border-line bg-canvas/95 mb-8 border-b py-2 md:sticky md:top-[calc(4rem-1px)] md:z-40 md:backdrop-blur-md">
       {children}
     </div>
   );
@@ -52,21 +52,23 @@ interface FilterBarProps {
  */
 export function FilterBar({ label, options }: FilterBarProps) {
   return (
-    <nav aria-label={label} className="flex flex-wrap items-center gap-2">
+    <nav aria-label={label} className="flex flex-wrap items-center gap-x-5 gap-y-0">
       {options.map((option) => (
         <Link
           key={option.href}
           href={option.href}
           aria-current={option.active ? "true" : undefined}
           className={
+            // 칩 상자가 아니라 밑줄 탭이다 (2026-12-03). 고른 것은 잉크색 글자와 밑줄 하나로 말한다.
+            // 밑줄은 box-shadow 로 그려서 고르든 안 고르든 글자 자리가 안 움직인다.
             option.active
-              ? "bg-ink text-canvas inline-flex min-h-11 items-center gap-1.5 rounded-badge px-3.5 py-2 text-[13px] font-medium md:min-h-0 md:px-3 md:py-1.5"
-              : "bg-surface-2 text-ink-soft hover:bg-line inline-flex min-h-11 items-center gap-1.5 rounded-badge px-3.5 py-2 text-[13px] font-medium transition-colors md:min-h-0 md:px-3 md:py-1.5"
+              ? "text-ink inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold shadow-[inset_0_-2px_0_var(--color-ink)]"
+              : "text-ink-faint hover:text-ink inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium transition-colors"
           }
         >
           {option.label}
           {option.meta !== undefined ? (
-            <span className="font-mono text-[11px] tabular-nums opacity-60">{option.meta}</span>
+            <span className="text-[12px] font-normal tabular-nums opacity-70">{option.meta}</span>
           ) : null}
         </Link>
       ))}

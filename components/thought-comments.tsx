@@ -141,10 +141,10 @@ export function ThoughtComments({ slug }: { slug: string }) {
 
   return (
     <section className="mt-16" aria-label="댓글">
-      <h2 className="text-xl font-bold tracking-[-0.02em]">
+      <h2 className="display text-[1.375rem] leading-[1.4]">
         댓글
         {comments && comments.length > 0 ? (
-          <span className="text-ink-faint ml-2.5 align-middle font-mono text-base font-normal tabular-nums">
+          <span className="text-ink-faint ml-2.5 align-middle text-base font-normal tabular-nums">
             {comments.length}
           </span>
         ) : null}
@@ -158,7 +158,7 @@ export function ThoughtComments({ slug }: { slug: string }) {
                 <span className="text-sm font-semibold">{c.nickname}</span>
                 <time
                   dateTime={c.created_at}
-                  className="text-ink-faint font-mono text-xs tabular-nums"
+                  className="text-ink-faint text-xs tabular-nums"
                 >
                   {formatDay(c.created_at)}
                 </time>
@@ -192,7 +192,7 @@ export function ThoughtComments({ slug }: { slug: string }) {
           required
           placeholder="닉네임"
           aria-label="닉네임"
-          className="bg-surface-2 border-line-strong focus:border-ink w-full max-w-[14rem] rounded-note border px-4 py-3 text-sm outline-none"
+          className="bg-surface-2 border-line-strong focus:border-ink w-full max-w-[14rem] rounded-note border px-4 py-3 text-base outline-none"
         />
         <textarea
           value={body}
@@ -202,7 +202,7 @@ export function ThoughtComments({ slug }: { slug: string }) {
           required
           placeholder="읽고 남은 생각을 남겨주세요"
           aria-label="댓글 내용"
-          className="bg-surface-2 border-line-strong focus:border-ink w-full resize-y rounded-note border px-4 py-3 text-sm outline-none"
+          className="bg-surface-2 border-line-strong focus:border-ink w-full resize-y rounded-note border px-4 py-3 text-base leading-[1.6] outline-none"
         />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* 형광이 아니라 보라다 — 이 화면이 하려는 말은 본문이지 댓글창이 아니다 (DESIGN.md §7) */}

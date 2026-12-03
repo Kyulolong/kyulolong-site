@@ -7,17 +7,15 @@ interface PageHeaderProps {
 
 export function PageHeader({ eyebrow, title, description }: PageHeaderProps) {
   return (
-    <header className="pt-16 pb-10 sm:pt-24 sm:pb-14">
-      {eyebrow ? (
-        <p className="text-ink-faint mb-4 font-mono text-xs tracking-[0.12em] uppercase">
-          {eyebrow}
-        </p>
-      ) : null}
-      <h1 className="text-[clamp(2rem,5vw,3rem)] leading-[1.15] font-extrabold tracking-[-0.03em] text-balance">
+    <header className="pt-12 pb-9 sm:pt-20 sm:pb-12">
+      {eyebrow ? <p className="text-ink-faint mb-4 text-[13px] font-medium">{eyebrow}</p> : null}
+      <h1 className="display text-[clamp(1.875rem,5vw,2.75rem)] leading-[1.28] text-balance">
         {title}
       </h1>
       {description ? (
-        <p className="text-ink-soft mt-5 max-w-[46ch] text-lg text-pretty">{description}</p>
+        <p className="text-ink-soft mt-5 max-w-[34rem] text-[1.0625rem] text-pretty">
+          {description}
+        </p>
       ) : null}
     </header>
   );

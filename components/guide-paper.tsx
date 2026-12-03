@@ -74,7 +74,7 @@ export function GuideCover({
             : "relative block h-auto w-full ring-1 ring-black/10"
         }
       />
-      <span className="bg-pdf absolute bottom-3 -left-2 px-1 py-0.5 text-[9px] leading-none font-bold tracking-[0.04em] text-white">
+      <span className="bg-pdf absolute bottom-3 -left-2 px-1 py-0.5 text-[9px] leading-none font-bold text-white">
         PDF
       </span>
     </span>
@@ -94,7 +94,7 @@ export function GuidePaper() {
       <GuideCover width={96} lift className="self-start" />
 
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-on-paper-soft truncate font-mono text-[11px]">{PDF_FILENAME}</span>
+        <span className="text-on-paper-soft truncate tabular-nums text-[11px]">{PDF_FILENAME}</span>
         <span className="mt-1.5 text-[1.0625rem] leading-snug font-bold tracking-[-0.01em] text-pretty">
           목표 설계 가이드
         </span>
@@ -103,7 +103,7 @@ export function GuidePaper() {
         </span>
         <span className="mt-auto flex items-center justify-between gap-3 pt-5">
           {/* 장 수는 lib/site-links.ts 에서 오고, npm run guide:cover 가 대조해 세운다 */}
-          <span className="text-on-paper-soft font-mono text-[12px] tabular-nums">
+          <span className="text-on-paper-soft text-[12px] tabular-nums">
             {GOAL_GUIDE.pages}장 · 무료
           </span>
           {/* 버튼처럼 보이는 라벨. 종이 전체가 링크라 실제 버튼은 아니다 — 누를 곳을

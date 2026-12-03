@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SERVICE_APPS } from "@/lib/apps";
-import { getThoughts } from "@/lib/content";
+import { getPaths, getThoughts } from "@/lib/content";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
@@ -51,6 +51,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
 
     // 실제로 도는 앱들. 외부 스토어 링크(모바일 프롬프터)는 이 오리진의 문서가 아니라 뺀다.
+    // 질문 묶음. 든 글 가운데 가장 최근 글의 날짜가 이 페이지가 마지막으로 달라진 날이다.
+    ...getPaths().map((path) => ({
+      url: absoluteUrl(`/thoughts/paths/${path.id}`),
+      lastModified: path.thoughts
+        .map((t) => t.publishedAt)
+        .sort()
+        .at(-1),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...SERVICE_APPS.map((app) => ({
       url: absoluteUrl(app.url),
       lastModified: app.since,

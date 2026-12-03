@@ -72,7 +72,7 @@ export function ThoughtViews({ slug }: { slug: string }) {
 
   return (
     <p className="text-ink-faint text-sm">
-      조회 <span className="font-mono tabular-nums">{bucket}</span>
+      조회 <span className="tabular-nums">{bucket}</span>
     </p>
   );
 }

@@ -46,14 +46,14 @@ export const SITE_DESCRIPTION =
   "회사는 사람과 일하는 방식으로 만들어집니다. 규로롱이 사람과 조직, AI와 일하며 배운 것을 글과 무료 실무 자료로 나눕니다.";
 
 /**
- * 기본 공유 카드. public/og.png 는 scripts/make-og.tsx 가 만들어 커밋한 정적 파일이다.
+ * 기본 공유 카드. public/og.png 는 scripts/make-share-cards.tsx --site 가 만들어 커밋한 정적 파일이다.
  * 주소가 상대경로인 것은 루트 레이아웃의 metadataBase 가 절대 주소로 바꿔주기 때문이다.
  */
 export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  // 카드에 실제로 그려진 것을 적는다 (scripts/make-og.tsx). 예전 문구
+  // 카드에 실제로 그려진 것을 적는다 (scripts/make-share-cards.tsx --site). 예전 문구
   // "인사담당자가 · 요청 한 번에 · 앱스토어까지" 는 옛 인스타 소개글이라 카드에 없다.
   alt: "규로롱 — 회사는 사람과 일하는 방식으로 만들어집니다. 사람 · 조직 · 창업",
 } as const;
@@ -79,6 +79,14 @@ const RASTER = /\.(png|jpe?g|webp|gif)$/i;
 
 export function shareableImage(thumbnail?: string): string | undefined {
   return thumbnail && RASTER.test(thumbnail) ? thumbnail : undefined;
+}
+
+/**
+ * 글의 공유 카드. frontmatter 에 ogImage 를 따로 적은 글은 그것을, 아니면 빌드가 구운
+ * 제목 카드를 쓴다 (scripts/make-share-cards.tsx → public/og/thoughts/<slug>.png).
+ */
+export function thoughtShareImage(thought: Pick<Thought, "slug" | "ogImage">): string {
+  return shareableImage(thought.ogImage) ?? `/og/thoughts/${thought.slug}.png`;
 }
 
 /**
@@ -274,7 +282,10 @@ export function breadcrumbJsonLd(
  * publishedAt 을 그대로 베껴야 하는데, 그건 "고친 적 없다"는 사실 주장이
  * 된다 — 실제로는 고치고 있다. 모르는 건 비워두는 쪽이 맞다.
  */
-export function thoughtJsonLd(thought: Thought): Record<string, unknown> {
+export function thoughtJsonLd(
+  thought: Thought,
+  cites: readonly Thought[] = [],
+): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -285,15 +296,51 @@ export function thoughtJsonLd(thought: Thought): Record<string, unknown> {
     url: absoluteUrl(`/thoughts/${thought.slug}`),
     mainEntityOfPage: absoluteUrl(`/thoughts/${thought.slug}`),
     isPartOf: { "@id": WEBSITE_ID },
-    // 글 전용 카드가 없으면 og:image 로 나가는 기본 카드를 그대로 적는다 — 공유 카드와
-    // 같은 그림이라 사실이고, 이미지가 빠진 BlogPosting 은 기사 결과에서 밀린다.
-    image: absoluteUrl(shareableImage(thought.ogImage) ?? OG_IMAGE.url),
+    // og:image 로 나가는 것과 같은 그림이다. 이미지가 빠진 BlogPosting 은 기사 결과에서 밀린다.
+    image: absoluteUrl(thoughtShareImage(thought)),
     // 시리즈가 곧 이 글이 속한 갈래다. 태그는 그 아래 결이라 같이 싣는다.
     articleSection: thought.series,
     ...(thought.tags.length
       ? { keywords: [thought.series, ...thought.tags].join(", ") }
       : { keywords: thought.series }),
+    // 본문이 실제로 링크한 글만 적는다 (lib/content/links.ts). 화면의 링크와 같은 사실이다.
+    ...(cites.length
+      ? {
+          citation: cites.map((t) => ({
+            "@type": "BlogPosting",
+            headline: t.title,
+            url: absoluteUrl(`/thoughts/${t.slug}`),
+          })),
+        }
+      : {}),
     author: PERSON_REF,
     publisher: PERSON_REF,
+  };
+}
+
+/**
+ * 질문 묶음 페이지 — 순서가 있는 글 목록.
+ * 화면의 <ol> 과 같은 순서 · 같은 제목만 적는다.
+ */
+export function pathJsonLd(path: {
+  id: string;
+  name: string;
+  summary: string;
+  thoughts: readonly Thought[];
+}): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: path.name,
+    description: path.summary,
+    url: absoluteUrl(`/thoughts/paths/${path.id}`),
+    numberOfItems: path.thoughts.length,
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    itemListElement: path.thoughts.map((t, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: t.title,
+      url: absoluteUrl(`/thoughts/${t.slug}`),
+    })),
   };
 }

@@ -16,7 +16,7 @@ export function ThoughtNextStep({ thought }: { thought: Thought }) {
   return (
     <aside aria-label="읽은 다음에" className="border-line bg-iris-wash rounded-card mt-14 border p-6 sm:p-8">
       <p className="text-ink-faint text-xs">읽은 다음에</p>
-      <h2 className="mt-3 text-xl leading-snug font-bold text-pretty">우리 팀의 목표에도 적용해보세요</h2>
+      <h2 className="display mt-3 text-[1.25rem] leading-[1.4] text-pretty">우리 팀의 목표에도 적용해보세요</h2>
       <p className="text-ink-soft mt-4 text-[0.9375rem] leading-relaxed">
         목표를 세우는 기준과 운영 체크리스트를 무료 가이드로 정리했습니다. 팀이 무엇을 할지 함께 정하는 데 써보세요.
       </p>

@@ -118,7 +118,7 @@ export default function LoginPage() {
   if (!isAuthConfigured) {
     return (
       <div className={shell}>
-        <h1 className="text-[clamp(1.75rem,5vw,2rem)] font-extrabold tracking-[-0.03em]">로그인</h1>
+        <h1 className="display text-[clamp(1.75rem,5vw,2rem)] leading-[1.3]">로그인</h1>
         <p className="bg-surface-2 text-ink-soft mt-6 rounded-note px-5 py-4 text-sm">
           계정 기능을 아직 연결하는 중이에요. 로그인 없이도 모든 서비스는 그대로
           쓰실 수 있습니다.
@@ -135,7 +135,7 @@ export default function LoginPage() {
   if (user && !user.is_anonymous) {
     return (
       <div className={shell}>
-        <h1 className="text-[clamp(1.75rem,5vw,2rem)] font-extrabold tracking-[-0.03em]">
+        <h1 className="display text-[clamp(1.75rem,5vw,2rem)] leading-[1.3]">
           {(user.user_metadata?.nickname as string) || "이미 로그인되어 있어요"}
         </h1>
         <p className="text-ink-soft mt-4 text-sm">{user.email}</p>
@@ -169,7 +169,7 @@ export default function LoginPage() {
 
   return (
     <div className={shell}>
-      <h1 className="text-[clamp(1.75rem,5vw,2rem)] font-extrabold tracking-[-0.03em] text-balance">
+      <h1 className="display text-[clamp(1.75rem,5vw,2rem)] leading-[1.3] text-balance">
         {creating ? "규로롱 계정 만들기" : "규로롱 계정으로 로그인"}
       </h1>
       <p className="text-ink-soft mt-4 text-[0.9375rem]">

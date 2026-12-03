@@ -49,8 +49,8 @@ export function GuideDownload() {
       <div className="bg-iris-wash border-line rounded-card grid overflow-hidden border lg:grid-cols-[1.1fr_0.9fr]">
         <div className="px-7 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16">
           {/* 표지에 박힌 시리즈 이름과 권 번호 — 홈의 가이드 절과 같은 줄 */}
-          <p className="text-ink-faint font-mono text-xs tracking-[0.08em]">{GOAL_GUIDE.series} · {GOAL_GUIDE.volume}</p>
-          <h2 className="mt-4 max-w-[11em] text-[clamp(2rem,5vw,3.75rem)] leading-[1.08] font-extrabold tracking-[-0.04em]">
+          <p className="text-ink-faint tabular-nums text-xs">{GOAL_GUIDE.series} · {GOAL_GUIDE.volume}</p>
+          <h2 className="mt-4 max-w-[11em] display text-[clamp(1.875rem,4.6vw,3.25rem)] leading-[1.25]">
             목표가 실행으로 이어지게 만드는 법
           </h2>
           <p className="text-ink-soft mt-6 max-w-[34rem] text-lg leading-relaxed text-pretty">
@@ -62,7 +62,7 @@ export function GuideDownload() {
           <div className="mt-8 flex items-start gap-6">
             <GuideCover width={104} />
             <div className="min-w-0">
-              <p className="text-ink-faint font-mono text-xs tabular-nums">PDF · {GOAL_GUIDE.pages}장</p>
+              <p className="text-ink-faint text-xs tabular-nums">PDF · {GOAL_GUIDE.pages}장</p>
               <ul className="text-ink-soft mt-3 space-y-1.5 text-sm leading-relaxed">
                 <li>목표 설계의 기준과 점검 질문</li>
                 <li>KPI·OKR·MBO 의 차이와 예시</li>

@@ -1,4 +1,4 @@
-import { THOUGHT_SERIES, getThoughts } from "@/lib/content";
+import { THOUGHT_SERIES, getPaths, getThoughts } from "@/lib/content";
 import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl, summarize } from "@/lib/seo";
 
 /**
@@ -46,6 +46,15 @@ export function GET() {
     `- [생각들](${absoluteUrl("/thoughts")}): 글 목록. 조직과 사람 · 일과 성장 · AX · 창업 네 시리즈`,
     `- [자료실](${absoluteUrl("/resources")}): 무료 목표 설계 가이드와 창업 질문지`,
     `- [RSS](${absoluteUrl("/feed.xml")}): 글 피드`,
+    "",
+    "## 질문 묶음",
+    "",
+    "일하다 막히는 장면 하나에 글 서너 편을 읽는 순서대로 묶은 페이지입니다.",
+    "",
+    ...getPaths().map(
+      (path) =>
+        `- [${path.name}](${absoluteUrl(`/thoughts/paths/${path.id}`)}): ${path.summary} (${path.thoughts.length}편)`,
+    ),
     "",
     "## 글",
     "",

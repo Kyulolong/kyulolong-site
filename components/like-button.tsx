@@ -204,7 +204,7 @@ export function LikeButton({
         <path d="M10 16.5S3.5 12.6 3.5 8.2A3.7 3.7 0 0 1 10 5.9a3.7 3.7 0 0 1 6.5 2.3c0 4.4-6.5 8.3-6.5 8.3Z" />
       </svg>
       {/* 숫자를 모르는 동안(로딩·Supabase 다운)에는 하트만 남는다. 0 이라고 쓰지 않는다 */}
-      {count === null ? null : <span className="font-mono tabular-nums">{count}</span>}
+      {count === null ? null : <span className="tabular-nums">{count}</span>}
     </button>
   );
 }

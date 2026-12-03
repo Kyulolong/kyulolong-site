@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 
@@ -14,17 +14,46 @@ import remarkGfm from "remark-gfm";
  * 파싱을 두 곳에서 하지 않는다.
  */
 
+/** 소제목의 글자만 모은다 (굵게 · 코드가 섞여 있어도). */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (node && typeof node === "object" && "props" in node) {
+    return textOf((node.props as { children?: ReactNode }).children);
+  }
+  return "";
+}
+
+/**
+ * 소제목에 붙일 id. 한글을 그대로 둔다 — `#쉬운-일이-사라진-하루` 는 주소창에서도 읽힌다.
+ * 문장부호만 걷고 띄어쓰기를 하이픈으로 바꾼다. 한 글 안에서 같은 소제목이 두 번 나오면
+ * id 가 겹치지만(첫 번째로 간다) 지금 그런 글은 없다.
+ */
+function headingId(children: ReactNode): string | undefined {
+  const id = textOf(children)
+    .trim()
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .replace(/\s+/g, "-");
+  return id || undefined;
+}
+
 /**
  * 태그별 스타일. MDX 본문에는 class 를 쓸 수 없으니 여기가 본문 디자인의 유일한 정의다.
  * 값은 docs/DESIGN.md 의 토큰을 따른다.
+ *
+ * 2026-12-03 리뉴얼에서 바뀐 것
+ *   - 본문 글자가 보조색(ink-soft)이 아니라 **본문색(ink)** 이다. 전에는 글 한 편이 통째로
+ *     회색이었고 굵은 글씨만 잉크색이라, 강조가 아니라 본문이 흐린 것으로 읽혔다.
+ *   - 행간 1.8, 문단 사이 1.5em. 소제목은 명조로 서고 위를 넓게 띄운다 — 절이 바뀌는 것이
+ *     스크롤 중에도 보여야 한다.
+ *   - 링크가 둘로 갈린다. 글끼리의 링크는 보라(iris-soft), 바깥 출처는 잉크색에 보이는 밑줄.
+ *     전에는 둘 다 밑줄이 선(line-strong) 색이라 링크인 줄 모르고 지나갔다.
  */
 const components = {
-  p: (props: ComponentPropsWithoutRef<"p">) => (
-    <p className="text-ink-soft" {...props} />
-  ),
+  p: (props: ComponentPropsWithoutRef<"p">) => <p className="leading-[1.8]" {...props} />,
 
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
-    <strong className="text-ink font-bold" {...props} />
+    <strong className="font-bold" {...props} />
   ),
 
   /**
@@ -32,10 +61,11 @@ const components = {
    *
    * Pretendard 에는 이탤릭 자체가 없어서 브라우저가 글자를 억지로 기울인 가짜
    * 이탤릭(oblique)을 만드는데, 한글에서는 획이 뭉개져서 읽기 나빠진다.
-   * DESIGN.md §5 도 강조는 굵기로 하라고 되어 있다 — strong 은 700, em 은 600.
+   * 강조는 굵기로 한다 — strong 은 700, em 은 600. 가변 글꼴을 실은 뒤로 둘이 실제로 갈린다
+   * (전에는 400 · 700 두 굵기뿐이라 600 이 700 으로 뭉개졌다).
    */
   em: (props: ComponentPropsWithoutRef<"em">) => (
-    <em className="text-ink font-semibold not-italic" {...props} />
+    <em className="font-semibold not-italic" {...props} />
   ),
 
   a: ({ href = "", ...props }: ComponentPropsWithoutRef<"a">) => {
@@ -43,8 +73,12 @@ const components = {
     return (
       <a
         href={href}
-        // 본문 링크에 형광을 쓰지 않는다 (DESIGN.md §2) — 조용한 밑줄로 둔다.
-        className="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink"
+        className={
+          external
+            ? "decoration-ink-faint hover:decoration-ink underline decoration-1 underline-offset-4 transition-colors"
+            : // 글끼리의 링크 — 이 사이트가 쌓는 것이 여기다. 형광은 쓰지 않는다 (DESIGN §2).
+              "text-iris-soft decoration-iris-soft/45 hover:decoration-iris-soft underline decoration-1 underline-offset-4 transition-colors"
+        }
         {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
         {...props}
       />
@@ -52,67 +86,89 @@ const components = {
   },
 
   ul: (props: ComponentPropsWithoutRef<"ul">) => (
-    <ul className="marker:text-ink-faint list-disc space-y-2 pl-5" {...props} />
+    <ul className="marker:text-ink-faint list-disc space-y-2.5 pl-5" {...props} />
   ),
   ol: (props: ComponentPropsWithoutRef<"ol">) => (
-    <ol className="marker:text-ink-faint list-decimal space-y-2 pl-5" {...props} />
+    <ol className="marker:text-ink-faint list-decimal space-y-2.5 pl-5" {...props} />
   ),
   li: (props: ComponentPropsWithoutRef<"li">) => (
-    <li className="text-ink-soft pl-1.5 leading-relaxed" {...props} />
+    <li className="pl-1.5 leading-[1.75]" {...props} />
   ),
 
-  h2: (props: ComponentPropsWithoutRef<"h2">) => (
-    <h2 className="text-ink pt-6 text-xl font-bold tracking-[-0.02em]" {...props} />
+  // scroll-mt 는 붙박이 헤더(4rem)에 가리지 않게. id 는 절로 바로 가는 주소가 된다.
+  h2: ({ children, ...props }: ComponentPropsWithoutRef<"h2">) => (
+    <h2
+      id={headingId(children)}
+      className="display mt-14 mb-4 scroll-mt-24 text-[1.375rem] leading-[1.4] text-pretty md:mt-16 md:text-[1.5rem]"
+      {...props}
+    >
+      {children}
+    </h2>
   ),
-  h3: (props: ComponentPropsWithoutRef<"h3">) => (
-    <h3 className="text-ink pt-4 font-bold" {...props} />
+  h3: ({ children, ...props }: ComponentPropsWithoutRef<"h3">) => (
+    <h3
+      id={headingId(children)}
+      className="mt-10 mb-3 scroll-mt-24 text-[1.125rem] leading-[1.5] font-bold"
+      {...props}
+    >
+      {children}
+    </h3>
   ),
 
   blockquote: (props: ComponentPropsWithoutRef<"blockquote">) => (
-    <blockquote className="border-line-strong text-ink-soft border-l-2 pl-5" {...props} />
+    <blockquote className="border-line-strong text-ink-soft space-y-4 border-l-2 pl-5" {...props} />
   ),
 
   code: (props: ComponentPropsWithoutRef<"code">) => (
     <code
-      className="bg-surface-2 text-ink rounded-badge px-1.5 py-0.5 font-mono text-[0.875em]"
+      className="bg-surface-2 rounded-badge px-1.5 py-0.5 font-mono text-[0.875em]"
       {...props}
     />
   ),
-  /**
-   * 코드 블록. 안쪽 <code> 의 인라인 배경/패딩을 지워야 블록 안에 알약이 하나 더
-   * 그려지지 않는다. 긴 줄은 가로 스크롤로 가둔다 — 페이지가 옆으로 밀리면 안 된다.
-   */
   pre: (props: ComponentPropsWithoutRef<"pre">) => (
     <pre
-      className="bg-surface-2 [&_code]:text-ink overflow-x-auto rounded-note p-5 font-mono text-sm [&_code]:bg-transparent [&_code]:p-0"
+      className="bg-surface-2 rounded-note overflow-x-auto p-5 font-mono text-sm leading-[1.7] [&_code]:bg-transparent [&_code]:p-0"
       {...props}
     />
   ),
 
-  hr: () => <hr className="border-line border-t" />,
+  hr: () => <hr className="border-line my-12 border-t" />,
 
+  /**
+   * 표는 좁은 화면에서 옆으로 민다. 칸을 화면에 욱여넣으면 keep-all 때문에 한 칸이 세 글자씩
+   * 꺾인다. 최소 폭을 주고, 넘친다는 것은 scroll-cue 의 가장자리 그림자가 알린다.
+   */
   table: (props: ComponentPropsWithoutRef<"table">) => (
-    // 표는 자기 안에서 가로 스크롤한다. 본문 폭을 넘겨 페이지를 밀지 않게.
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[0.9375rem]" {...props} />
+    <div className="scroll-cue -mx-6 overflow-x-auto px-6 sm:mx-0 sm:px-0">
+      <table
+        className="w-full min-w-[30rem] border-collapse text-left text-[0.9375rem] leading-[1.65]"
+        {...props}
+      />
     </div>
   ),
   th: (props: ComponentPropsWithoutRef<"th">) => (
-    <th className="border-line text-ink border-b py-2.5 pr-4 font-bold" {...props} />
+    <th
+      className="border-line-strong border-b py-2.5 pr-5 align-bottom font-semibold"
+      {...props}
+    />
   ),
   td: (props: ComponentPropsWithoutRef<"td">) => (
-    <td className="border-line text-ink-soft border-b py-2.5 pr-4" {...props} />
+    <td className="border-line text-ink-soft border-b py-3 pr-5 align-top" {...props} />
   ),
 };
 
+/**
+ * 글 한 편의 본문. 폭은 부모가 정한다 (app/thoughts/[slug]/page.tsx 의 38rem).
+ *
+ * 글자는 17px 로 시작해 md 부터 18px 이다. 16px 아래로 내리지 않는다 — 인스타에서 넘어온
+ * 사람이 폰으로 9분을 읽는 화면이다.
+ */
 export async function Prose({ body, className = "" }: { body: string; className?: string }) {
   return (
-    <div className={`max-w-[62ch] space-y-5 text-[1.0625rem] ${className}`}>
+    <div className={`space-y-6 text-[1.0625rem] md:text-lg ${className}`}>
       <MDXRemote
         source={body}
         components={components}
-        // 표 문법은 GFM 확장이라 플러그인 없이는 파이프가 문단에 그대로 찍힌다.
-        // 위의 table/th/td 스타일은 이 플러그인이 있어야 실제로 쓰인다.
         options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
       />
     </div>

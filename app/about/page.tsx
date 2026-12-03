@@ -43,7 +43,7 @@ export default function AboutPage() {
       {/* 글마다 걸린 저자(lib/seo.ts PERSON_REF)가 모이는 곳. 대문과 같은 사람 정보를 싣는다. */}
       <JsonLd data={profilePageJsonLd(SOCIAL_LINKS.map((link) => link.href))} />
       <div className="mx-auto max-w-[46rem]">
-        <PageHeader eyebrow="about" title="안녕하세요. 규로롱입니다." />
+        <PageHeader eyebrow="소개" title="안녕하세요. 규로롱입니다." />
 
         {/*
           이 사이트에서 유일한 사진이다. 인스타에서 얼굴을 보고 넘어오는 채널이라
@@ -165,7 +165,7 @@ export default function AboutPage() {
         </div>
 
         <section className="mt-14 pb-4">
-          <h2 className="text-xl font-bold tracking-[-0.02em]">어디서 볼 수 있나</h2>
+          <h2 className="display text-[1.375rem] leading-[1.4]">어디서 볼 수 있나</h2>
           <p className="text-ink-soft mt-3">
             글과 실무 자료는 이 사이트에 모아두고 있습니다.
           </p>

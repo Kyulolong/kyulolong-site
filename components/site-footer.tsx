@@ -46,7 +46,7 @@ export function SiteFooter() {
               문의{" "}
               <a
                 href={`mailto:${BUSINESS_EMAIL}`}
-                className="text-ink-soft hover:text-ink decoration-line-strong hover:decoration-ink inline-flex min-h-11 items-center align-middle font-mono underline underline-offset-4 transition-colors md:inline md:min-h-0"
+                className="text-ink-soft hover:text-ink decoration-line-strong hover:decoration-ink inline-flex min-h-11 items-center align-middle tabular-nums underline underline-offset-4 transition-colors md:inline md:min-h-0"
               >
                 {BUSINESS_EMAIL}
               </a>
@@ -92,7 +92,7 @@ export function SiteFooter() {
           숫자는 안 보여주는 게 낫다는 판단이다 (CLAUDE.md 12번). 값이 클 때만
           뜻이 있는 숫자를 항상 뜨게 해두면, 뜻이 없는 날에도 계속 뜬다.
         */}
-        <p className="text-ink-soft mt-14 font-mono text-xs tracking-[0.08em]">
+        <p className="text-ink-soft mt-14 tabular-nums text-xs">
           kyulolong.com · {" "}
           <Link href="/privacy" className="underline underline-offset-4">개인정보 처리 안내</Link>
         </p>
